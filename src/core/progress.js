@@ -62,7 +62,6 @@ export class Progress extends Emitter {
     this.#persist();
   }
 
-  // ---- item ----
   itemState(gid) { return this.data.items[gid]; }
   itemStatus(gid) { return this.data.items[gid]?.status ?? 'dunia'; }
 
@@ -75,7 +74,6 @@ export class Progress extends Emitter {
     return Object.entries(this.data.items).filter(([, v]) => pred(v)).map(([gid, v]) => ({ gid, ...v }));
   }
 
-  // ---- keranjang ----
   get capacity() { return BASE_CAPACITY + (this.data.tools.tasKain ? BAG_BONUS : 0); }
   get basket() { return this.data.basket; }
   get basketFull() { return this.data.basket.length >= this.capacity; }
@@ -97,7 +95,6 @@ export class Progress extends Emitter {
     this.#changed('basket', { gid, status });
   }
 
-  // ---- kartu, alat, flag ----
   hasCard(code) { return this.data.cards.includes(code); }
 
   unlockCard(code) {
@@ -125,7 +122,6 @@ export class Progress extends Emitter {
     this.#changed('flag', { name });
   }
 
-  // ---- kesehatan & statistik ----
   repair(area, amount) {
     this.data.repaired[area] = (this.data.repaired[area] ?? 0) + amount;
     this.#changed('repair', { area });

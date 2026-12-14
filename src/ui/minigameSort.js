@@ -129,7 +129,6 @@ export class SortGame {
     uiRoot().append(this.hud, this.help, this.tags, this.keys, this.result);
   }
 
-  // ---------- siklus ----------
   start(entries, sessions) {
     this.active = true;
     this.entries = entries;
@@ -190,7 +189,6 @@ export class SortGame {
     this.camera.lookAt(target);
   }
 
-  // ---------- item ----------
   #spawn() {
     const e = this.queue.shift();
     const obj = makeItemModel(e.type.model, 0.62);
@@ -264,7 +262,6 @@ export class SortGame {
     );
   }
 
-  // ---------- pointer ----------
   #bindPointer() {
     const cv = this.game.renderer.domElement;
     const ndc = (e) => new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
@@ -325,7 +322,6 @@ export class SortGame {
     return Object.values(this.bins).find((b) => Math.abs(x - b.x) < 1.1 && Math.abs(z - BIN_Z) < 1.9) ?? null;
   }
 
-  // ---------- loop ----------
   update(dt) {
     if (!this.active) return;
     const inp = this.game.input;

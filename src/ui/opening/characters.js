@@ -72,7 +72,6 @@ export function drawCing(b, t, o = {}) {
       { width: 2, color: PINK_DARK, seed: 910 + i, taper: false });
   }
 
-  // ---------- kepala ----------
   const [hx0, hy0] = sp[sp.length - 1];
   const hx = hx0 + 4, hy = hy0 - 34;
   c.save();
@@ -171,7 +170,7 @@ export function drawCing(b, t, o = {}) {
   c.restore();
 }
 
-// ---------- teman di dalam tanah ----------
+// Teman Cing di dalam tanah.
 export function drawAnt(b, t, { sad = false, carry = null, walk = 0 } = {}) {
   const leg = (i) => Math.sin(walk * 10 + i * 2.1) * 6;
   for (let i = 0; i < 3; i++) {

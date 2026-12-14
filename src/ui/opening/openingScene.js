@@ -1,4 +1,4 @@
-// Opening v2 — cerita gaya krayon & pensil, digambar real-time (canvas 2D), sinkron dengan narasi 28 dtk.
+// Opening cerita gaya krayon & pensil, digambar real-time (canvas 2D), sinkron dengan narasi 28 dtk.
 //  0–5    Desa subur: kamera menyusuri desa, Cing mengintip dari tanah, celingukan, lalu merayap.
 //  5–9.8  Sampah berjatuhan, langit ditelan coretan kelabu, botol jatuh tepat di depan Cing (kaget!).
 //  9.8–16 Kamera mendekat ke botol; siang–malam berganti cepat (waktu berlalu); botol pudar, retak,
@@ -20,7 +20,6 @@ const G = 640; // garis tanah
 const BOTTLE_X = 1820;
 const CAPTIONS = [[0.27, 3.7], [5.0, 8.4], [9.87, 16.0], [16.07, 19.9], [22.0, 26.9]];
 
-// ---------- tata letak dunia (x dunia) ----------
 const HOUSES = [[260, 1.25, '#e9853a', 11, 1], [640, 1.0, '#d9663a', 12, 0], [1330, 1.15, '#e98f3a', 13, 1], [2380, 1.2, '#d9663a', 14, 1], [2760, 0.95, '#e9853a', 15, 0]];
 const TREES = [[60, 1.2, 21, 'round'], [470, 0.95, 22, 'pine'], [1010, 1.15, 23, 'round'], [1120, 0.85, 24, 'pine'], [1600, 1.1, 25, 'round'],
   [2120, 1.3, 26, 'round'], [2560, 0.9, 27, 'pine'], [2980, 1.2, 28, 'round']];
@@ -31,7 +30,6 @@ const TRASH = [[1380, 'bag', 5.3, 0.15], [2050, 'foam', 5.6, -0.08], [1560, 'cup
   [2280, 'bottle', 6.7, 1.45], [1180, 'foam', 7.0, 0.1], [2500, 'bag', 7.3, -0.2], [1950, 'cup', 7.6, 0.4], [2700, 'bottle', 7.9, -1.4]];
 const FERNS = [[1420, 120, 701, 23.1], [1700, 150, 702, 23.4], [2000, 130, 703, 23.25], [2240, 110, 704, 23.6], [1530, 90, 705, 23.8]];
 
-// ---------- kamera ----------
 function camera(t) {
   // Menyusuri desa ke kanan.
   let x = lerp(820, 1240, easeInOut(range(t, 0, 4.8)));
@@ -108,7 +106,7 @@ export class OpeningScene {
     const dull = dullness(t);
     const nt = night(t);
 
-    // ---- lapisan latar (ikut kusam) ----
+    // Lapisan latar ikut kusam saat tanah rusak.
     this.#world(cam, 0.45);
     this.#farHills(t);
     this.#world(cam, 0.7);
@@ -139,7 +137,7 @@ export class OpeningScene {
       c.restore();
     }
 
-    // ---- lapisan depan (tetap berwarna: plastik & tokoh) ----
+    // Lapisan depan tetap berwarna agar plastik dan tokoh menonjol.
     this.#world(cam);
     // Tanah tidak ikut kelabu penuh (warnanya sendiri sudah lebih pucat).
     this.#soil(t);
@@ -151,7 +149,7 @@ export class OpeningScene {
     this.#ferns(t);
     this.#sparkles(t);
 
-    // ---- lapisan layar ----
+    // Lapisan layar tidak ikut gerak kamera.
     this.#screen();
     this.#timeDial(t);
     this.#colorWipe(t);
@@ -166,7 +164,6 @@ export class OpeningScene {
     }
   }
 
-  // ---------- latar ----------
   #farHills(t) {
     const b = this.b;
     const k = easeOut(range(t, 0.2, 1.6));
@@ -314,7 +311,6 @@ export class OpeningScene {
     }
   }
 
-  // ---------- sampah ----------
   #trash(t) {
     const b = this.b, c = this.ctx;
     TRASH.forEach(([x, kind, t0, rot], i) => {
@@ -374,7 +370,6 @@ export class OpeningScene {
     }
   }
 
-  // ---------- tokoh ----------
   #cing(t) {
     const b = this.b, c = this.ctx;
     let x, y = G, o = { mood: 'happy' }, scale = 1.45, show = true, peek = 1;
@@ -506,7 +501,6 @@ export class OpeningScene {
     });
   }
 
-  // ---------- lapisan layar ----------
   // Matahari & bulan bergantian melintas (waktu berlalu) saat botol diperbesar.
   #timeDial(t) {
     if (t < 10.6 || t > 13.6) return;
@@ -608,7 +602,7 @@ export class OpeningScene {
     const c = this.ctx;
     c.save();
     c.globalAlpha = alpha;
-    c.font = `${size}px "Patrick Hand", "Baloo 2", cursive`;
+    c.font = `${size}px "Patrick Hand", "Baloo 2 Variable", "Baloo 2", cursive`;
     c.textAlign = 'center';
     c.lineJoin = 'round';
     c.strokeStyle = 'rgba(245,237,220,.92)';

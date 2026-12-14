@@ -20,6 +20,7 @@ const NO_TRIM = [...MUSIC_TRACKS, 'narasi_opening'];
 export class Audio {
   constructor(muted = false) {
     this.muted = muted;
+    this.backgroundPaused = false;
     this.ctx = null;
     this.master = null;
     this.buffers = {};
@@ -49,6 +50,7 @@ export class Audio {
 
   // Dipanggil dari gestur pengguna (klik/tombol) agar browser mengizinkan audio.
   unlock() {
+    if (this.backgroundPaused) return;
     if (this.ctx) {
       if (this.ctx.state === 'suspended') this.ctx.resume();
       return;
@@ -79,7 +81,14 @@ export class Audio {
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
   }
 
-  // ---------- efek ----------
+  // Hentikan sementara audio WebAudio saat aplikasi pindah ke background agar lolos review Play Store.
+  setSuspended(paused) {
+    this.backgroundPaused = paused;
+    if (!this.ctx) return;
+    if (paused && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+    else if (!paused && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  }
+
   // Putar file bila ada; kalau tidak, panggil cadangan sintetis.
   #sfx(name, fallback, { volume = 1, rate = 1 } = {}) {
     if (!this.ctx || this.muted) return;
@@ -148,7 +157,6 @@ export class Audio {
   }
   bury() { this.#tone(160, 0.35, 'sine', 0.08, 70); }
 
-  // ---------- musik ----------
   // Ganti lagu dengan crossfade. rate < 1 terdengar lebih lambat (dipakai Gerbang Waktu).
   playMusic(name, opts = {}, immediate = false) {
     this.wantMusic = { name, opts };
