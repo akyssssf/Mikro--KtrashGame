@@ -59,8 +59,8 @@ export class TitleScreen {
   // onTap dipanggil saat pemain mengetuk setelah tulisan "ketuk" muncul.
   show(onTap, reducedMotion = false) {
     const art = this.video ?? h('img', { class: 'fallback', src: `${BASE}logo.png`, alt: t('game.logoAlt') });
-    const prompt = h('p', { class: 'tap' }, t('game.tapToStart'));
-    const el = h('div', { id: 'title', role: 'button', tabindex: '0', 'aria-label': `${t('game.title')}. ${t('game.tapToStart')}` }, art, prompt);
+    const prompt = h('span', { class: 'tap' }, t('game.tapToStart'));
+    const el = h('button', { id: 'title', type: 'button', 'aria-label': `${t('game.title')}. ${t('game.tapToStart')}` }, art, prompt);
     document.getElementById('ui').append(el);
     el.focus({ preventScroll: true });
 
@@ -81,7 +81,9 @@ export class TitleScreen {
     }
     setTimeout(showPrompt, this.video ? 6000 : 1400);
 
+    let done = false;
     const tap = (e) => {
+      if (done) return;
       if (e.type === 'keydown' && ['Tab', 'Shift', 'Alt', 'Meta', 'Control'].includes(e.key)) return;
       e.preventDefault();
       if (!ready) {
@@ -89,13 +91,16 @@ export class TitleScreen {
         showPrompt();
         return;
       }
+      done = true;
       el.removeEventListener('pointerdown', tap);
+      el.removeEventListener('click', tap);
       window.removeEventListener('keydown', tap);
       el.classList.add('out');
       setTimeout(() => el.remove(), reducedMotion ? 200 : 700);
       onTap();
     };
     el.addEventListener('pointerdown', tap);
+    el.addEventListener('click', tap);
     window.addEventListener('keydown', tap);
   }
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mikro!</string>
+    <string name="title_activity_main">Mikro!</string>
+    <string name="package_name">id.creative21.mikro</string>
+    <string name="custom_url_scheme">id.creative21.mikro</string>
+</resources>

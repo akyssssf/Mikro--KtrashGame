@@ -40,11 +40,20 @@ export class Hud {
     );
     this.right = h('div', { id: 'hud-right' }, this.soil, this.buttons);
 
-    this.slots = h('div', { class: 'slots', role: 'list', 'aria-label': t('hud.basket') });
-    this.basketLabel = h('div', { class: 'basket-label' });
-    this.tools = h('div', { class: 'tools', 'aria-label': t('hud.tools') });
-    this.bottom = h('section', { id: 'hud-bottom', class: 'card' }, this.basketLabel, this.slots, h('div', { class: 'sep' }), this.tools);
-    this.bottom.addEventListener('click', () => game.openBasket());
+    this.slots = h('span', { class: 'slots', 'aria-hidden': 'true' });
+    this.basketLabel = h('span', { class: 'basket-label' });
+    this.tools = h('span', { class: 'tools', 'aria-hidden': 'true' });
+    this.bottom = h('button', {
+      id: 'hud-bottom',
+      class: 'card',
+      type: 'button',
+      title: `${t('hud.basketBtn')} (I)`,
+      'aria-label': t('hud.basketBtn'),
+    }, this.basketLabel, this.slots, h('span', { class: 'sep', 'aria-hidden': 'true' }), this.tools);
+    this.bottom.addEventListener('click', (e) => {
+      e.currentTarget.blur();
+      game.openBasket();
+    });
 
     this.promptEl = h('div', { id: 'prompt', class: 'hidden', role: 'status' });
     this.toastEl = h('div', { id: 'toast', role: 'status' });
@@ -99,19 +108,18 @@ export class Hud {
     const items = g.inventory.items();
     const cap = g.progress.capacity;
     this.basketLabel.innerHTML = `${t('hud.basket')}<br>${items.length}/${cap}`;
+    this.bottom.setAttribute('aria-label', `${t('hud.basket')}: ${items.length}/${cap}`);
     this.slots.innerHTML = '';
     for (let i = 0; i < cap; i++) {
       const it = items[i];
-      if (!it) { this.slots.append(h('div', { class: 'slot empty', role: 'listitem' })); continue; }
+      if (!it) { this.slots.append(h('span', { class: 'slot empty' })); continue; }
       const b = codeBadge(it.code);
-      this.slots.append(h('div', { class: 'slot', role: 'listitem', title: it.name, style: `background:${b.color}` },
-        b.label, h('span', { class: 'sr-only' }, it.name)));
+      this.slots.append(h('span', { class: 'slot', title: it.name, style: `background:${b.color}` }, b.label));
     }
     this.tools.innerHTML = '';
     for (const tool of TOOL_ORDER) {
       const has = g.progress.hasTool(tool);
-      this.tools.append(h('div', { class: `tool ${has ? '' : 'locked'}`, title: t(`tools.${tool}`), html: TOOL_ICONS[tool] },
-        h('span', { class: 'sr-only' }, `${t(`tools.${tool}`)}${has ? '' : t('a11y.locked')}`)));
+      this.tools.append(h('span', { class: `tool ${has ? '' : 'locked'}`, title: t(`tools.${tool}`), html: TOOL_ICONS[tool] }));
     }
     const muted = g.audio.muted;
     this.soundBtn.firstElementChild.outerHTML = UI_ICONS[muted ? 'soundOff' : 'soundOn'];

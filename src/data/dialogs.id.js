@@ -4,7 +4,7 @@
 export const TEXT = {
   game: {
     title: 'Mikro!',
-    logoAlt: 'Mikro! — petualangan Cing si cacing tanah',
+    logoAlt: 'Mikro!: petualangan Cing si cacing tanah',
     tagline: 'Jelajahi Desa Lestari, kenali 7 jenis plastik, dan lihat nasib tanah di masa depan.',
     loading: 'Menyiapkan Desa Lestari…',
     tapToStart: 'Ketuk di mana saja untuk lanjut',
@@ -70,7 +70,17 @@ export const TEXT = {
     sound: 'Suara',
     on: 'nyala',
     off: 'mati',
+    quality: 'Grafis',
+    qualityModes: { auto: 'otomatis', high: 'tinggi', low: 'hemat' },
     saved: 'Kemajuan tersimpan otomatis di browser ini.',
+    savedApp: 'Kemajuan tersimpan otomatis di perangkat ini.',
+  },
+
+  exit: {
+    title: 'Keluar dari permainan?',
+    body: 'Kemajuan terakhirmu sudah tersimpan di perangkat ini.',
+    yes: 'Keluar',
+    no: 'Batal',
   },
 
   hud: {

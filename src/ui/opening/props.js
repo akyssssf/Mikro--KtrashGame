@@ -135,7 +135,6 @@ export function drawCloud(b, s, color, seed) {
   c.restore();
 }
 
-// ---------- sampah ----------
 // Botol PET (tegak, alas di 0). fade 0..1 = pudar terbakar matahari, crack 0..1 = retak.
 export function drawBottle(b, seed, { fade = 0, crack = 0 } = {}) {
   const body = [[-26, 0], [-28, -60], [-24, -84], [-12, -100], [-10, -112], [10, -112], [12, -100], [24, -84], [28, -60], [26, 0]];

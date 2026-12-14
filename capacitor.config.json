@@ -1,0 +1,8 @@
+{
+  "appId": "id.creative21.mikro",
+  "appName": "Mikro! Petualangan Cing",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

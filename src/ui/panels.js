@@ -1,5 +1,6 @@
 // Panel overlay: menu judul, jeda, keranjang, Tempat Daur Ulang.
 import { t, TEXT } from '../data/dialogs.id.js';
+import { isNativeApp } from '../core/platform.js';
 import { button, cingSvg, codeBadge, h, uiRoot, UI_ICONS } from './dom.js';
 
 export class Overlay {
@@ -84,7 +85,7 @@ export function shell({ id, title, icon, accent = 'green', onClose, width, child
   );
 }
 
-export function pausePanel({ muted, quest, onResume, onCodex, onMute, onMenu, saveOk }) {
+export function pausePanel({ muted, quality = 'auto', quest, onResume, onCodex, onMute, onQuality, onMenu, saveOk }) {
   const withIcon = (b, icon) => { b.insertAdjacentHTML('afterbegin', UI_ICONS[icon]); return b; };
   return shell({
     id: 'pause', title: t('pause.title'), icon: 'pause', accent: 'ink', width: 'min(460px,94vw)', onClose: onResume,
@@ -101,9 +102,27 @@ export function pausePanel({ muted, quest, onResume, onCodex, onMute, onMenu, sa
         withIcon(button(t('pause.resume'), onResume, 'big', 'Esc'), 'play'),
         withIcon(button(t('pause.codex'), onCodex, 'alt', 'K'), 'codex'),
         withIcon(button(`${t('pause.sound')}: ${muted ? t('pause.off') : t('pause.on')}`, onMute, 'ghost', 'M'), muted ? 'soundOff' : 'soundOn'),
+        onQuality ? button(`${t('pause.quality')}: ${t(`pause.qualityModes.${quality}`)}`, onQuality, 'ghost') : null,
         button(t('pause.toMenu'), onMenu, 'ghost'),
       ),
-      h('p', { class: 'note center-text' }, saveOk ? t('pause.saved') : t('toast.saveFail')),
+      h('p', { class: 'note center-text' }, saveOk ? t(isNativeApp() ? 'pause.savedApp' : 'pause.saved') : t('toast.saveFail')),
+    ],
+  });
+}
+
+export function exitPanel({ onConfirm, onCancel }) {
+  return shell({
+    id: 'exit',
+    title: t('exit.title'),
+    accent: 'ink',
+    width: 'min(420px, 94vw)',
+    onClose: onCancel,
+    children: [
+      h('p', { class: 'note', style: 'font-size:16px;margin:0 0 8px' }, t('exit.body')),
+      h('div', { class: 'cta', style: 'gap:10px' },
+        button(t('exit.no'), onCancel, 'ghost'),
+        button(t('exit.yes'), onConfirm, 'alt'),
+      ),
     ],
   });
 }

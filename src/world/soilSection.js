@@ -67,7 +67,7 @@ export class SoilSection {
     this.rand = rand;
   }
 
-  // entries: [{ type, D, w, organic }] — ditampilkan maksimal MAX_ITEMS.
+  // entries: [{ type, D, w, organic }], ditampilkan maksimal MAX_ITEMS.
   setEntries(entries) {
     this.holder.clear();
     this.entries = [];

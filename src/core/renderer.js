@@ -44,8 +44,26 @@ export function createRenderContext(container) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-  window.addEventListener('resize', resize);
-  resize();
 
-  return { renderer, scene, camera, sun, hemi, followShadow, resize };
+  let currentLow = null;
+  function setLowQuality(low) {
+    const next = Boolean(low);
+    if (currentLow === next) return;
+    currentLow = next;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, next ? 1.25 : 2));
+    const mapSize = next ? 1024 : 2048;
+    if (sun.shadow.mapSize.x !== mapSize) {
+      sun.shadow.mapSize.set(mapSize, mapSize);
+      if (sun.shadow.map) {
+        sun.shadow.map.dispose();
+        sun.shadow.map = null;
+      }
+    }
+    resize();
+  }
+
+  window.addEventListener('resize', resize);
+  setLowQuality(false);
+
+  return { renderer, scene, camera, sun, hemi, followShadow, resize, setLowQuality };
 }

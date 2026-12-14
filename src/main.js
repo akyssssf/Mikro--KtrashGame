@@ -1,3 +1,5 @@
+import '@fontsource-variable/baloo-2';
+import '@fontsource/patrick-hand';
 import './style.css';
 import * as THREE from 'three';
 import { createRenderContext } from './core/renderer.js';
@@ -8,6 +10,7 @@ import { StateMachine } from './core/state.js';
 import { Progress } from './core/progress.js';
 import { Audio } from './core/audio.js';
 import { loadPrefs, savePrefs } from './core/save.js';
+import { bindBackButton, bindLifecycle, exitNativeApp, isNativeApp } from './core/platform.js';
 import { Player } from './entities/player.js';
 import { Cing } from './entities/cing.js';
 import { Trail } from './entities/trail.js';
@@ -31,7 +34,7 @@ import { SoilSection } from './world/soilSection.js';
 import { anyMicro, captionFor, microLabel, rowsFor, villageAt } from './systems/projection.js';
 import { simulate, sliderFromYears } from './systems/timeSim.js';
 import { areaDamage } from './systems/soilHealth.js';
-import { basketPanel, howToPanel, menuPanel, Overlay, pausePanel, recyclePanel } from './ui/panels.js';
+import { basketPanel, exitPanel, howToPanel, menuPanel, Overlay, pausePanel, recyclePanel } from './ui/panels.js';
 import { playOpening, playSplash, TitleScreen } from './ui/titleScreen.js';
 import { updateSeeThrough } from './world/seeThrough.js';
 import { addRotateHint, isTouchDevice, mobileGate, TouchControls } from './ui/touchControls.js';
@@ -54,6 +57,10 @@ class Game {
     this.ocean = createOcean(this.scene);
     this.scene.fog = new THREE.Fog(HORIZON, 60, 210);
     this.prefs = loadPrefs();
+    this.prefs.quality = ['auto', 'high', 'low'].includes(this.prefs.quality) ? this.prefs.quality : 'auto';
+    this.autoDowngraded = false;
+    this.lowFpsStrikes = 0;
+    this.applyQuality();
     this.audio = new Audio(!!this.prefs.muted);
     this.progress = new Progress();
     this.soil = new SoilState(this.progress);
@@ -91,6 +98,7 @@ class Game {
       overlay: new Overlay('panel'),
       menu: new Overlay('menu-wrap'),
       howto: new Overlay('howto-wrap'),
+      exit: new Overlay('exit-wrap'),
       title: new TitleScreen(),
     };
     this.ui.prompt = this.ui.hud.prompt;
@@ -131,9 +139,20 @@ class Game {
     }, true);
     window.addEventListener('keydown', () => this.audio.unlock(), { once: true });
     window.addEventListener('beforeunload', () => this.progress.flush());
+    bindLifecycle({
+      onHide: () => {
+        this.progress.flush();
+        this.audio.setSuspended(true);
+        this.input.clear();
+      },
+      onShow: () => {
+        this.last = performance.now();
+        this.audio.setSuspended(false);
+      },
+    });
+    bindBackButton(() => this.handleBack());
   }
 
-  // ---------------- states ----------------
   #states() {
     return {
       loading: {},
@@ -306,10 +325,12 @@ class Game {
     this.ui.overlay.show(pausePanel({
       quest,
       muted: this.audio.muted,
+      quality: this.prefs.quality,
       saveOk: this.progress.saveOk,
       onResume: () => this.fsm.set('explore'),
       onCodex: () => this.openCodex(),
       onMute: () => { this.toggleMute(); this.#showPause(); },
+      onQuality: () => { this.cycleQuality(); this.#showPause(); },
       onMenu: () => {
         this.progress.flush();
         this.resumeArea = this.progress.data.area;
@@ -326,7 +347,6 @@ class Game {
     return { focus, distance: 58, pitch: 0.5, yaw, smoothing: 2 };
   }
 
-  // ---------------- alur ----------------
   // Dipanggil setelah font dan aset 3D siap.
   boot(loading) {
     this.fsm.set('loading');
@@ -400,7 +420,6 @@ class Game {
     };
   }
 
-  // ---------------- API untuk area & UI ----------------
   say(key, vars = {}, onDone) { this.sayLines(TEXT.dialogs[key], vars, onDone); }
 
   sayLines(lines, vars = {}, onDone) {
@@ -468,6 +487,45 @@ class Game {
   }
 
   pause() { if (this.fsm.is('explore')) this.fsm.set('pause'); }
+
+  handleBack() {
+    const openingSkip = document.querySelector('#opening .skip');
+    if (openingSkip) { openingSkip.click(); return; }
+    if (document.getElementById('splash')) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+      return;
+    }
+    if (this.ui.exit.open) { this.ui.exit.hide(); return; }
+
+    const showExit = () => this.ui.exit.show(exitPanel({
+      onConfirm: () => { this.progress.flush(); exitNativeApp(); },
+      onCancel: () => this.ui.exit.hide(),
+    }));
+
+    if (this.fsm.is('menu')) {
+      if (this.ui.howto.open) { this.#closeHowTo(); return; }
+      const confirmBox = this.ui.menu.el.querySelector('.confirm')?.parentElement;
+      if (confirmBox && !confirmBox.classList.contains('hidden')) {
+        confirmBox.querySelector('button.ghost')?.click();
+        return;
+      }
+      showExit();
+      return;
+    }
+    if (this.fsm.is('title')) { showExit(); return; }
+    if (this.fsm.is('explore')) { this.pause(); return; }
+    if (this.fsm.is('pause')) { this.fsm.set('explore'); return; }
+    if (this.fsm.is('codex')) { this.closeCodex(); return; }
+    if (this.fsm.is('panel')) { this.fsm.set('explore'); return; }
+    if (this.fsm.is('dialog')) { this.ui.dialog.finish(); return; }
+    if (this.fsm.is('timeGate')) { this.ui.time.finish(); return; }
+    if (this.fsm.is('minigame')) {
+      if (!this.ui.sort.done) this.ui.sort.finish(true);
+      else this.ui.sort.result.querySelector('.cta button')?.click();
+      return;
+    }
+    if (this.fsm.is('ending')) this.fsm.set('explore');
+  }
 
   // Gerbang Waktu (global): proyeksi desa. Dunia asli dikembalikan saat ditutup.
   openTimeGate(confirmedFinal = false) {
@@ -586,6 +644,22 @@ class Game {
     this.ui.hud.refresh();
   }
 
+  applyQuality() {
+    const lowRam = (navigator.deviceMemory ?? 8) <= 4;
+    const useLow = this.prefs.quality === 'low' || (this.prefs.quality === 'auto' && (lowRam || this.autoDowngraded));
+    this.setLowQuality(useLow);
+  }
+
+  cycleQuality() {
+    const order = ['auto', 'high', 'low'];
+    const idx = order.indexOf(this.prefs.quality);
+    this.prefs.quality = order[(idx + 1) % order.length];
+    this.autoDowngraded = false;
+    this.lowFpsStrikes = 0;
+    savePrefs(this.prefs);
+    this.applyQuality();
+  }
+
   onAreaEntered(id) {
     this.#placeCing();
     const key = `enter_${id}`;
@@ -619,7 +693,6 @@ class Game {
     this.rig.keyRotate(x, y, dt);
   }
 
-  // ---------------- loop ----------------
   #updateExplore(dt) {
     const inp = this.input;
     if (inp.consume('pause')) { this.pause(); return; }
@@ -647,6 +720,12 @@ class Game {
     this.touch?.setVisible(this.fsm.is('explore'));
     if (inp.consume('mute')) this.toggleMute();
     if (inp.consume('fps')) this.showFps = !this.showFps;
+    if (this.ui.exit.open) {
+      if (inp.consume('pause')) this.ui.exit.hide();
+      inp.endFrame();
+      requestAnimationFrame((n) => this.#frame(n));
+      return;
+    }
 
     this.fsm.update(dt);
     if (!this.fsm.is('explore')) this.player.update(dt, inp, this.rig, this.collision, false);
@@ -708,6 +787,17 @@ class Game {
       f.value = f.frames / f.time;
       f.frames = 0;
       f.time = 0;
+      if (this.prefs.quality === 'auto' && !this.autoDowngraded && this.fsm.is('explore')) {
+        if (f.value > 0 && f.value < 28) {
+          this.lowFpsStrikes += 1;
+          if (this.lowFpsStrikes >= 6) {
+            this.autoDowngraded = true;
+            this.applyQuality();
+          }
+        } else {
+          this.lowFpsStrikes = 0;
+        }
+      }
       if (this.showFps) this.ui.hud.setFps(t('hud.fps', { fps: f.value.toFixed(0), calls: this.renderer.info.render.calls }));
       else this.ui.hud.hideFps();
     }
@@ -725,9 +815,15 @@ async function start() {
     ));
   document.body.append(loading);
   // Aset dimuat di belakang layar selama logo UNS & studio tampil.
-  const fonts = Promise.race([document.fonts.load('800 58px "Baloo 2"'), new Promise((r) => setTimeout(r, 2000))]).catch(() => {});
+  const fonts = Promise.race([
+    Promise.all([
+      document.fonts.load('800 58px "Baloo 2 Variable"'),
+      document.fonts.load('400 32px "Patrick Hand"'),
+    ]),
+    new Promise((r) => setTimeout(r, 2000)),
+  ]).catch(() => {});
   const assets = loadAssets((k) => { bar.style.width = `${Math.round(k * 100)}%`; });
-  if (isTouchDevice()) {
+  if (isTouchDevice() && !isNativeApp()) {
     addRotateHint();
     await mobileGate();
   }

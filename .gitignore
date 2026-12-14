@@ -1,3 +1,9 @@
 node_modules
 dist
 .DS_Store
+android/local.properties
+android/keystore.properties
+android/*.jks
+android/*.keystore
+android/app/build
+android/.gradle

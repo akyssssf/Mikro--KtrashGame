@@ -141,7 +141,7 @@ export function signpost(text, { color = '#fff8e7', ink = '#17324d', arrow = 0, 
     ctx.strokeStyle = ink;
     ctx.strokeRect(6, 6, w - 12, h - 12);
     ctx.fillStyle = ink;
-    ctx.font = '800 58px "Baloo 2", ui-rounded, system-ui, sans-serif';
+    ctx.font = '800 58px "Baloo 2 Variable", "Baloo 2", ui-rounded, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const label = arrow < 0 ? `◀ ${text}` : arrow > 0 ? `${text} ▶` : text;

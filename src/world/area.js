@@ -71,7 +71,6 @@ export class Area {
       : Math.hypot(x - c.x, z - c.z) < c.r));
   }
 
-  // ---------- sampah ----------
   spawnTrash() {
     for (const it of this.data.items) {
       const gid = this.gid(it.id);
@@ -120,7 +119,6 @@ export class Area {
     return trash;
   }
 
-  // ---------- interaksi ----------
   addInteractable(def) {
     this.interactables.push({ range: 2.2, height: 2, enabled: () => true, ...def });
     return def;
@@ -173,7 +171,6 @@ export class Area {
     });
   }
 
-  // ---------- sampah terkubur ----------
   refreshBuried() {
     this.buriedGroup.clear();
     for (const b of this.game.soil.buried(this.id)) {
@@ -190,7 +187,6 @@ export class Area {
     }
   }
 
-  // ---------- kesehatan tanah ----------
   targetHealth() { return this.overrideHealth ?? this.game.soil.health(this.id); }
 
   updateHealth(dt, snap = false) {
@@ -220,7 +216,6 @@ export class Area {
     return hit ? hit.point.y : 0;
   }
 
-  // ---------- siklus hidup ----------
   onEnter() {}
   onExit() {}
 
@@ -260,7 +255,7 @@ function shallows(hw, hd, r) {
 // Label kecil melayang (mis. nama tempat) sebagai sprite.
 export function labelSprite(text, { bg = '#fff8e7', ink = '#17324d', scale = 1 } = {}) {
   const tex = canvasTexture(512, 128, (ctx, w, h) => {
-    ctx.font = '800 64px "Baloo 2", ui-rounded, system-ui, sans-serif';
+    ctx.font = '800 64px "Baloo 2 Variable", "Baloo 2", ui-rounded, system-ui, sans-serif';
     const tw = Math.min(w - 24, ctx.measureText(text).width + 60);
     const x0 = (w - tw) / 2;
     ctx.fillStyle = bg;

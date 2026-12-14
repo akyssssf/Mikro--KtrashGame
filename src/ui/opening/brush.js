@@ -23,7 +23,6 @@ function shade(hex, k) {
   return `rgb(${f((n >> 16) & 255)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
-// ---------- tekstur krayon ----------
 const patternCache = new Map();
 function crayonTile(color) {
   const S = 192;
@@ -96,7 +95,7 @@ export function ellipsePts(cx, cy, rx, ry, n = 24, a0 = 0, a1 = TAU) {
   return pts;
 }
 
-// Bentuk "gumpal" (awan/daun) dari beberapa lingkaran — tepi bergelombang.
+// Bentuk gumpal (awan/daun) dari beberapa lingkaran bertepi gelombang.
 export function blobPts(cx, cy, r, n = 9, bump = 0.22, seed = 0) {
   const pts = [];
   const steps = n * 6;
